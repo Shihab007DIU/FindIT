@@ -230,10 +230,4 @@ backend/
 
 ---
 
-## 7. What changed vs. the original Django version, in one sentence each
 
-- **Database:** SQLite → MySQL, with a plain `schema.sql` you can read top-to-bottom.
-- **ORM:** Django ORM → no ORM, plain parameterized SQL via `mysql2` (easier to point at and explain exactly what runs).
-- **Auth:** Django REST Framework `TokenAuthentication` → same idea, hand-rolled: a `tokens` table + a small middleware.
-- **Framework:** Django + DRF viewsets/serializers/permissions → Express routes + controllers + serializer *functions* (same three responsibilities, just plain functions instead of framework classes).
-- **Frontend:** unchanged. It only ever talked to a JSON API on `127.0.0.1:8000/api`, and that contract is identical.
