@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FindIt — Campus Lost &amp; Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ TOAST ============ -->
+<div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
+
+<!-- ============ BACK TO TOP ============ -->
+<button id="backToTop" class="back-to-top" aria-label="Back to top" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M12 5l-6 6M12 5l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<!-- ============ HEADER / NAV ============ -->
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#" class="brand" data-view="home">
+      <span class="brand-tag">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 10h13a3 3 0 0 1 0 6H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="10" r="2" stroke="currentColor" stroke-width="2"/></svg>
+      </span>
+      FindIt
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <button class="nav-link" data-view="home">Home</button>
+      <button class="nav-link" data-view="browse">Browse Items</button>
+      <button class="nav-link" data-view="report-lost">Report Lost</button>
+      <button class="nav-link" data-view="report-found">Report Found</button>
+      <button class="nav-link" data-view="my-claims">My Claims</button>
+      <button class="nav-link" data-view="admin" id="adminNavLink" hidden>Admin</button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="notif-bell-wrap" id="notifBellWrap" hidden>
+        <button class="notif-bell" id="notifBellBtn" aria-label="Notifications">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 8a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 19a2.5 2.5 0 0 0 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="notif-badge" id="notifBadge" hidden>0</span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown" hidden>
+          <div class="notif-dropdown-head">
+            <b>Notifications</b>
+            <button class="link-btn" id="notifMarkAllBtn">Mark all read</button>
+          </div>
+          <div class="notif-list" id="notifList"></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="loginTrigger">Log in</button>
+      <button class="btn btn-primary" id="registerTrigger">Register</button>
+      <div class="user-chip" id="userChip" hidden>
+        <span id="userChipName"></span>
+        <button class="link-btn" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HOME ============ -->
+  <section class="view" id="view-home">
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">Campus Lost &amp; Found Registry</p>
+        <h1>Left something behind?<br>Someone may have already tagged it.</h1>
+        <p class="hero-sub">Report it, search the registry, or claim what's yours — one place instead of ten group chats and a corkboard.</p>
+
+        <div class="hero-search-wrap">
+          <form class="hero-search" id="heroSearchForm" autocomplete="off">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="search-icon"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="text" id="heroSearchInput" placeholder="Search “blue backpack”, “student ID”, “AirPods”…" kbd-hint="/">
+            <select id="heroSearchCategory">
+              <option value="">All categories</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+          <div class="suggest-panel" id="heroSuggestions" hidden></div>
+        </div>
+
+        <div class="stat-strip" id="statStrip">
+          <div class="stat"><b data-count="0">0</b><span>Items reported</span></div>
+          <div class="stat"><b data-count="0">0</b><span>Currently active</span></div>
+          <div class="stat"><b data-count="0">0</b><span>Recovery rate</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Freshly tagged</h2>
+        <button class="link-btn" data-view="browse">See all items →</button>
+      </div>
+      <div class="tag-grid" id="recentItemsGrid"></div>
+    </section>
+
+    <section class="section how-it-works">
+      <h2>How the registry works</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-no">01</span>
+          <h3>Report</h3>
+          <p>Log a lost or found item with a photo, category and location — takes under a minute.</p>
+        </li>
+        <li>
+          <span class="step-no">02</span>
+          <h3>Match</h3>
+          <p>The registry surfaces likely matches by category, keyword and location as new reports come in.</p>
+        </li>
+        <li>
+          <span class="step-no">03</span>
+          <h3>Claim &amp; recover</h3>
+          <p>Submit a claim with proof of ownership. An admin verifies it before the item is released.</p>
+        </li>
+      </ol>
+    </section>
+  </section>
+
+  <!-- ============ BROWSE ============ -->
+  <section class="view" id="view-browse" hidden>
+    <div class="page-head">
+      <h1>Browse the registry</h1>
+      <p>Filter by status, category or location to find what you're looking for.</p>
+    </div>
+
+    <div class="chip-row" id="categoryChips"></div>
+
+    <form class="filter-bar" id="filterForm">
+      <input type="text" id="filterKeyword" placeholder="Search items…">
+      <select id="filterStatus">
+        <option value="">Lost &amp; Found</option>
+        <option value="lost">Lost only</option>
+        <option value="found">Found only</option>
+      </select>
+      <select id="filterCategory"><option value="">All categories</option></select>
+      <select id="filterLocation"><option value="">All locations</option></select>
+      <select id="filterSort">
+        <option value="new">Newest first</option>
+        <option value="old">Oldest first</option>
+        <option value="az">Title A–Z</option>
+      </select>
+      <button type="button" class="btn btn-ghost" id="clearFilters">Clear</button>
+    </form>
+
+    <p class="result-count" id="resultCount"></p>
+    <div class="tag-grid" id="browseGrid"></div>
+  </section>
+
+  <!-- ============ REPORT LOST ============ -->
+  <section class="view" id="view-report-lost" hidden>
+    <div class="page-head">
+      <h1>Report a lost item</h1>
+      <p>The more specific the description, the faster a match turns up.</p>
+    </div>
+    <form class="report-form" id="lostForm" data-type="lost">
+      <div class="form-grid">
+        <label>Item title
+          <input type="text" name="title" placeholder="e.g. Navy blue backpack" required>
+        </label>
+        <label>Category
+          <select name="category" required></select>
+        </label>
+        <label>Date lost
+          <input type="date" name="date" required>
+        </label>
+        <label>Last seen location
+          <input type="text" name="location" placeholder="e.g. Library, 3rd floor" required>
+        </label>
+        <label class="span-2">Description
+          <textarea name="description" rows="4" placeholder="Color, brand, distinguishing marks, contents…" required></textarea>
+        </label>
+        <label class="span-2">Photo (optional)
+          <div class="dropzone" id="lostDropzone" tabindex="0">
+            <input type="file" name="image" accept="image/*" id="lostFileInput" hidden>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 16V4M12 4l-4 4M12 4l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <p><strong>Drag a photo here</strong> or click to browse</p>
+          </div>
+          <div class="image-preview" id="lostImagePreview" hidden><img alt=""><button type="button" class="remove-image">Remove</button></div>
+        </label>
+        <label>Contact info
+          <input type="text" name="contact" placeholder="Email or phone" required>
+        </label>
+      </div>
+
+      <div class="match-panel" id="lostMatchPanel" hidden>
+        <p class="match-panel-title">✦ Possible matches already reported found</p>
+        <div class="match-list" id="lostMatchList"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-wide">Submit lost report</button>
+    </form>
+  </section>
+
+  <!-- ============ REPORT FOUND ============ -->
+  <section class="view" id="view-report-found" hidden>
+    <div class="page-head">
+      <h1>Report a found item</h1>
+      <p>Hand physical items to the Security Office and reference this report's tag number.</p>
+    </div>
+    <form class="report-form" id="foundForm" data-type="found">
+      <div class="form-grid">
+        <label>Item title
+          <input type="text" name="title" placeholder="e.g. Black wireless earbuds" required>
+        </label>
+        <label>Category
+          <select name="category" required></select>
+        </label>
+        <label>Date found
+          <input type="date" name="date" required>
+        </label>
+        <label>Found location
+          <input type="text" name="location" placeholder="e.g. Cafeteria, table 4" required>
+        </label>
+        <label class="span-2">Description
+          <textarea name="description" rows="4" placeholder="Color, brand, distinguishing marks…" required></textarea>
+        </label>
+        <label class="span-2">Photo (optional)
+          <div class="dropzone" id="foundDropzone" tabindex="0">
+            <input type="file" name="image" accept="image/*" id="foundFileInput" hidden>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 16V4M12 4l-4 4M12 4l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <p><strong>Drag a photo here</strong> or click to browse</p>
+          </div>
+          <div class="image-preview" id="foundImagePreview" hidden><img alt=""><button type="button" class="remove-image">Remove</button></div>
+        </label>
+        <label>Held at
+          <input type="text" name="heldAt" placeholder="e.g. Security Office, Gate 2" required>
+        </label>
+        <label>Your contact info
+          <input type="text" name="contact" placeholder="Email or phone" required>
+        </label>
+        <div class="span-2 verification-box">
+          <h3>Private ownership verification</h3>
+          <p class="form-hint">These details are visible only to administrators and are used to verify genuine owners. Do not include sensitive information that is unnecessary for verification.</p>
+          <label>Private identifying details
+            <textarea name="private_details" rows="3" placeholder="Example: transparent case with a small crack near the camera"></textarea>
+          </label>
+          <div class="form-grid">
+            <label>Verification question
+              <input type="text" name="verification_question" placeholder="Example: What wallpaper is on the phone?">
+            </label>
+            <label>Verification answer
+              <input type="text" name="verification_answer" placeholder="Only admins will see this">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="match-panel" id="foundMatchPanel" hidden>
+        <p class="match-panel-title">✦ Possible matches already reported lost</p>
+        <div class="match-list" id="foundMatchList"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-wide">Submit found report</button>
+    </form>
+  </section>
+
+  <!-- ============ MY CLAIMS ============ -->
+  <section class="view" id="view-my-claims" hidden>
+    <div class="page-head">
+      <h1>My claims &amp; reports</h1>
+      <p>Track the status of everything you've reported or claimed.</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="claims">My claims</button>
+      <button class="tab-btn" data-tab="reports">My reports</button>
+      <button class="tab-btn" data-tab="finder-responses">My finder responses</button>
+    </div>
+    <div id="myClaimsList" class="list-panel"></div>
+    <div id="myReportsList" class="list-panel" hidden></div>
+    <div id="myFinderResponsesList" class="list-panel" hidden></div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section class="view" id="view-admin" hidden>
+    <div class="page-head">
+      <h1>Admin dashboard</h1>
+      <p>Verify claims and keep the registry accurate.</p>
+    </div>
+    <div class="stat-cards" id="adminStats"></div>
+    <div class="section-head">
+      <h2>Pending claims</h2>
+    </div>
+    <div class="list-panel" id="adminClaimsList"></div>
+    <div class="section-head" style="margin-top:28px;">
+      <h2>Awaiting physical handover</h2>
+    </div>
+    <div class="list-panel" id="adminClaimedList"></div>
+    <div class="section-head" style="margin-top:28px;">
+      <h2>Finder responses</h2>
+      <p class="form-hint" style="margin:0;">Lost-item recovery: verify that a finder actually possesses the item before their contact details reach the owner.</p>
+    </div>
+    <div class="list-panel" id="adminFinderResponsesList"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>FindIt — Smart Lost &amp; Found Management System · Prototype frontend</p>
+</footer>
+
+<!-- ============ ITEM DETAIL MODAL ============ -->
+<div class="modal-backdrop" id="itemModal" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close="itemModal">&times;</button>
+    <div class="item-modal-body" id="itemModalBody"></div>
+  </div>
+</div>
+
+<!-- ============ CLAIM MODAL ============ -->
+<div class="modal-backdrop" id="claimModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close="claimModal">&times;</button>
+    <h2>Submit a claim</h2>
+    <p class="modal-sub" id="claimItemTitle"></p>
+    <form id="claimForm">
+      <label>Why do you believe this item belongs to you?
+        <textarea name="claim_reason" rows="3" placeholder="Explain where/when you lost it and why you believe this is your item." required></textarea>
+      </label>
+      <label>Ownership proof / identifying information
+        <textarea name="proof" rows="3" placeholder="Describe a detail an admin can verify — serial number, contents, a mark…" required></textarea>
+      </label>
+      <label>Additional identifying information
+        <textarea name="identifying_information" rows="3" placeholder="Any other detail that helps prove ownership."></textarea>
+      </label>
+      <label>Your contact info
+        <input type="text" name="contact" placeholder="Email or phone" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-wide">Submit claim for review</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ FINDER RESPONSE MODAL ("I Have This Item") ============ -->
+<div class="modal-backdrop" id="finderResponseModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close="finderResponseModal">&times;</button>
+    <h2>I Have This Item</h2>
+    <p class="modal-sub" id="finderResponseItemTitle"></p>
+    <p class="form-hint">Your address and contact info stay private — only an admin sees them first, to verify you actually have the item. The owner only receives your details after an admin verifies you.</p>
+    <form id="finderResponseForm">
+      <label>How did you find/obtain this item?
+        <textarea name="how_found" rows="3" placeholder="Where and how you came across it." required></textarea>
+      </label>
+      <label>Describe the item in detail
+        <textarea name="item_description" rows="3" placeholder="Match this against the original report — brand, marks, contents…" required></textarea>
+      </label>
+      <label>Where is the item currently located?
+        <textarea name="finder_location" rows="2" placeholder="General area, e.g. Mirpur, Dhaka" required></textarea>
+      </label>
+      <label>Your address <span class="form-hint" style="display:inline;">(private, admin-only until verified)</span>
+        <textarea name="finder_address" rows="2" required></textarea>
+      </label>
+      <label>Your contact number
+        <input type="text" name="finder_phone" placeholder="e.g. 01XXXXXXXXX" required>
+      </label>
+      <label>Additional information
+        <textarea name="additional_information" rows="2" placeholder="Anything else that helps confirm this is a match."></textarea>
+      </label>
+      <label>Upload proof / image (optional)
+        <input type="file" name="proof" accept="image/*">
+      </label>
+      <button type="submit" class="btn btn-primary btn-wide">Submit response</button>
+    </form>
+  </div>
+</div>
+
+
+
+<!-- ============ LOGIN / REGISTER MODAL ============ -->
+<div class="modal-backdrop" id="authModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close="authModal">&times;</button>
+    <div class="tabs">
+      <button class="tab-btn active" data-authtab="login">Log in</button>
+      <button class="tab-btn" data-authtab="register">Register</button>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+      <label>Email
+        <input type="email" name="email" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" required>
+      </label>
+      <button type="submit" class="btn btn-primary btn-wide">Log in</button>
+      <p class="form-hint">Demo tip: register an account with account type “Administrator” to try the admin dashboard.</p>
+    </form>
+
+    <form id="registerForm" class="auth-form" hidden>
+      <label>Full name
+        <input type="text" name="name" required>
+      </label>
+      <label>Email
+        <input type="email" name="email" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" required minlength="4">
+      </label>
+      <label>Account type
+        <select name="role">
+          <option value="student">Student / Staff</option>
+          <option value="admin">Administrator</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary btn-wide">Create account</button>
+    </form>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

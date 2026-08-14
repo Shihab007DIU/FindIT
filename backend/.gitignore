@@ -1,0 +1,7 @@
+node_modules/
+.env
+uploads/items/*
+uploads/finder_responses/*
+!uploads/items/.gitkeep
+!uploads/finder_responses/.gitkeep
+npm-debug.log
