@@ -1,18 +1,8 @@
 # FindIt — Lost & Found Campus System
 
-A full-stack lost-and-found app. This version replaces the original
-**Django + SQLite** backend with a **Node.js (Express) + MySQL** backend.
-The frontend (plain HTML/CSS/JS) is untouched — it talks to whichever
-backend is running on `http://127.0.0.1:8000`, and it can't tell the
-difference.
+A full-stack lost-and-found app.
 
 ```
-findit-node/
-├── backend/     ← Node.js + Express + MySQL API  (this is the new part)
-└── frontend/    ← same static HTML/CSS/JS as before, unchanged
-```
-
----
 
 ## 1. The big picture (read this first)
 
